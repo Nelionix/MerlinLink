@@ -1,0 +1,6 @@
+/dist/
+/merlin-link
+/state/
+*.key
+*.log
+__pycache__/

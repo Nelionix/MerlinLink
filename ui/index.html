@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merlin Link</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/i18n.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/logo.svg" alt="" />Merlin Link</div>
+      <div class="path" data-i18n="network"></div>
+      <span id="mode"></span>
+      <select id="language" data-label="language">
+        <option value="ru" lang="ru">Русский</option>
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+      <button class="icon" id="refresh" data-label="refresh"></button>
+      <button class="icon" id="lock" data-label="logout" hidden></button>
+    </header>
+    <div id="auth" hidden>
+      <form id="login" class="card">
+        <img src="/logo.svg" alt="" width="42" />
+        <h2 data-i18n="login"></h2>
+        <p><span data-i18n="keyHint"></span><br /><code>/jffs/addons/merlin-link/state/ui.key</code></p>
+        <input
+          type="password"
+          id="token"
+          autocomplete="current-password"
+          required
+          data-placeholder="accessKey"
+          data-label="accessKey"
+        />
+        <button class="primary" data-i18n="openPanel"></button
+        ><small id="autherror" role="alert"></small>
+      </form>
+    </div>
+    <div id="app" hidden>
+      <aside>
+        <div id="site"></div>
+        <nav></nav>
+        <div id="sidefoot"></div>
+      </aside>
+      <main>
+        <div class="headline">
+          <h1></h1>
+          <span id="time"></span>
+        </div>
+        <div id="notice"></div>
+        <section id="overview">
+          <article class="card traffic">
+            <div class="row">
+              <h2 data-i18n="traffic"></h2>
+              <div class="segments" id="period">
+                <button data-min="5" data-i18n="minutes"></button
+                ><button class="active" data-min="15" data-i18n="minutes"></button
+                ><button data-min="30" data-i18n="minutes"></button>
+              </div>
+            </div>
+            <div id="rates"></div>
+            <div class="plot">
+              <svg id="chart" role="img" data-label="chart"></svg>
+              <div id="tip" hidden></div>
+            </div>
+          </article>
+          <article id="hardware" class="card"></article>
+          <article class="card" id="wifi"></article>
+          <article class="card" id="health"></article>
+        </section>
+        <section id="clients" hidden>
+          <article class="card">
+            <div class="row filter">
+              <input id="search" data-placeholder="search" data-label="search" />
+              <select id="band" data-label="band">
+                <option value="" data-i18n="allBands"></option>
+                <option value="ng" data-i18n="band24"></option>
+                <option value="na" data-i18n="band5"></option>
+              </select>
+            </div>
+            <div class="scroll" id="clientList"></div>
+          </article>
+        </section>
+        <section id="networks" hidden>
+          <div id="radios" class="pair"></div>
+          <h2 class="sub" data-i18n="wifiProfiles"></h2>
+          <div id="profileList" class="pair"></div>
+          <div id="sources" class="card"></div>
+        </section>
+        <section id="control" hidden>
+          <article class="card">
+            <h2>UniFi Network</h2>
+            <div id="details"></div>
+            <form id="pair">
+              <label for="url" data-i18n="informURL"></label>
+              <div class="row">
+                <input
+                  id="url"
+                  type="url"
+                  placeholder="http://192.168.50.10:8080/inform"
+                  required
+                /><button class="primary" data-i18n="connect"></button>
+              </div>
+            </form>
+            <button class="danger" id="forget" data-i18n="unlinkLocal"></button>
+            <p data-i18n="pairHelp"></p>
+          </article>
+          <article class="card">
+            <h2 data-i18n="events"></h2>
+            <div id="events"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <div id="loading" data-i18n="loading"></div>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <form id="editor">
+        <div class="row">
+          <h2 id="modalTitle"></h2>
+          <button class="icon" type="button" id="close" data-label="close">✕</button>
+        </div>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="button" id="cancel" data-i18n="cancel"></button
+          ><button class="primary" id="submit" data-i18n="apply"></button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

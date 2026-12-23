@@ -1,0 +1,95 @@
+#!/bin/sh
+# Lifecycle for Asuswrt-Merlin. No changes to the firmware image.
+set -eu
+umask 077
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+base=/jffs/addons/merlin-link
+state=$base/state
+exe=$base/merlin-link
+run=/var/run/merlin-link
+css=/www/index_style.css
+hook=/jffs/scripts/services-start
+[ "$(id -u)" = 0 ] || { echo "Run on the router as admin." >&2; exit 1; }
+[ -d "$run" ] || mkdir -m 700 "$run"
+[ ! -L "$run" ] && [ "$(stat -c %u "$run")" = 0 ] || exit 1
+chmod 700 "$run"
+
+alive() {
+ [ -s "$run/pid" ] || return 1
+ pid=$(cat "$run/pid")
+ case "$pid" in ''|*[!0-9]*) return 1;; esac
+ [ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = "$exe" ]
+}
+themed() {
+ [ -f "$run/ui.css" ] && [ "$(stat -c %d:%i "$css")" = "$(stat -c %d:%i "$run/ui.css")" ]
+}
+theme_on() {
+ themed && return 0
+ [ -f "$css" ] && [ ! -L "$css" ] || { echo "No supported index_style.css"; return 1; }
+ if grep -Fq " $css " /proc/mounts; then
+  echo "Another add-on already mounts $css. Keeping its version." >&2
+  return 1
+ fi
+ cat "$css" "$base/skin.css" > "$run/ui.css" || return 1
+ chmod 644 "$run/ui.css"
+ mount -o bind "$run/ui.css" "$css"
+}
+theme_off() {
+ if themed; then umount "$css"; fi
+}
+start() {
+ if ! alive; then
+  set -- -dir "$state"
+  if [ -f "$base/write" ]; then set -- "$@" -write; fi
+  (trap '' HUP; exec "$exe" "$@") </dev/null >"$run/log" 2>&1 &
+  echo "$!" > "$run/pid"
+  sleep 1
+  if ! alive; then cat "$run/log" >&2; return 1; fi
+ fi
+ if [ -f "$base/theme" ]; then theme_on || echo "Merlin Link running without skin" >&2; fi
+}
+stop() {
+ if alive; then
+  kill -TERM "$pid"
+  i=0
+  while alive; do
+   i=$((i+1))
+   [ "$i" -lt 150 ] || { echo "Timed out waiting for daemon" >&2; return 1; }
+   sleep 1
+  done
+ fi
+ rm -f "$run/pid"
+}
+case "${1:-status}" in
+ start) start;;
+ stop) stop;;
+ restart) stop; start;;
+ status)
+  if alive; then echo "Running (PID $pid)"; else echo "Stopped"; fi
+  if themed; then echo "Skin on"; fi
+  if [ -f "$base/write" ]; then echo "Profile writes enabled"; fi
+  if [ -f "$run/log" ]; then tail -n 5 "$run/log"; fi;;
+ theme-on) theme_on && touch "$base/theme";;
+ theme-off) theme_off; rm -f "$base/theme";;
+ write-on) "$exe" -check -write; touch "$base/write"; stop; start;;
+ write-off) rm -f "$base/write"; stop; start;;
+ restore)
+  case "${2:-}" in guest|iot) :;; *) echo "Use restore guest or restore iot"; exit 1;; esac
+  stop
+  rc=0
+  "$exe" -dir "$state" -write -restore "$2" || rc=$?
+  start; exit "$rc";;
+ uninstall)
+  if [ -f "$state/guest.json" ] || [ -f "$state/iot.json" ] || [ -f "$state/rollback.json" ]; then
+   echo "Restore managed profiles before uninstalling." >&2
+   exit 1
+  fi
+  stop; theme_off
+  if [ -f "$hook" ] && [ ! -L "$hook" ]; then
+   sed -i '\|^/jffs/scripts/merlin-link start .*# merlin-link$|d' "$hook"
+  fi
+  rm -f "$base/theme" "$base/write" "$base/skin.css" "$exe" /jffs/scripts/merlin-link
+  echo "Private pairing and panel key kept in $state";;
+ *) echo "Usage: $0 start|stop|restart|status|theme-on|theme-off|write-on|write-off|restore guest|restore iot|uninstall"; exit 1;;
+esac

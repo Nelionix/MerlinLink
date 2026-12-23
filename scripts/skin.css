@@ -1,0 +1,52 @@
+
+/* Merlin Link. Keep legacy widths, icon sprites and functional selectors. */
+body {
+  background: #101927 !important;
+  color: #e7eefb !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+}
+.banner1, #banner3, .titledown, .titledropdownbtn {
+  background-color: #152034 !important;
+  border-color: #293950 !important;
+}
+.menu, .menu_QIS_title, .menu_blocked, .tab, .submenu a {
+  background-color: #19263a !important;
+  background-image: none !important;
+  border-color: #293950 !important;
+  color: #c7d7eb !important;
+  border-radius: 7px !important;
+  font-family: "Segoe UI",Arial,sans-serif !important;
+}
+.menu:hover, .tab:hover, .submenu a:hover { background-color: #223b59 !important; color: white !important; }
+.menu_clicked, .menuClicked, .thissubmenu, .tabClicked, .menu_QIS_title:hover {
+  background: #163f78 !important;
+  color: white !important;
+  border-radius: 7px !important;
+  box-shadow: inset 3px 0 #439aff !important;
+}
+.FormTitle, .FormTable, .FormTable_table, .FormTable_table td, .FormTable td, .FormTable_table tr {
+  background-color: #19263a !important;
+  color: #e6edf9 !important;
+  border-color: #32425a !important;
+}
+.FormTable th, .FormTable_table th, .FormTable thead td, .FormTable_table thead td {
+  background: #21324a !important;
+  color: #c9dbf2 !important;
+  border-color: #32425a !important;
+}
+.formfonttitle, .formfontdesc, .formfontdesc a, .title_link, .formfontdesc:hover { color: #9dcaff !important; }
+.input_option, .input_32_table, .input_15_table, .input_12_table, .input_6_table, .input_3_table {
+  background-color: #101d2e !important;
+  color: #f0f6ff !important;
+  border-color: #40546e !important;
+  border-radius: 5px !important;
+}
+.button_gen, .button_gen_long, .button_apply {
+  color: white !important;
+  background: #166ae9 !important;
+  border-radius: 7px !important;
+  border-color: #207dff !important;
+  text-shadow: none !important;
+}
+.button_gen:hover, .button_gen_long:hover, .button_apply:hover { background: #2585ff !important; }
+.button_gen:disabled, .button_gen_long:disabled, .button_apply:disabled { opacity: .5; }
