@@ -10,7 +10,18 @@ exe=$base/merlin-link
 run=/var/run/merlin-link
 css=/www/index_style.css
 hook=/jffs/scripts/services-start
-[ "$(id -u)" = 0 ] || { echo "Run on the router as admin." >&2; exit 1; }
+# Some Merlin BusyBox builds omit id. Linux lists real, effective, saved and filesystem UIDs.
+require_admin() {
+ while read -r field real effective rest; do
+  [ "$field" = "Uid:" ] || continue
+  [ "$effective" = 0 ] && return 0
+  echo "Run on the router as admin (effective UID 0 required)" >&2
+  exit 1
+ done < "/proc/$$/status"
+ echo "Cannot verify effective UID from /proc/$$/status" >&2
+ exit 1
+}
+require_admin
 [ -d "$run" ] || mkdir -m 700 "$run"
 [ ! -L "$run" ] && [ "$(stat -c %u "$run")" = 0 ] || exit 1
 chmod 700 "$run"

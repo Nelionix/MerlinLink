@@ -5,7 +5,18 @@ PATH=/sbin:/bin:/usr/sbin:/usr/bin
 export PATH
 cd "$(dirname "$0")"
 fail() { echo "$*" >&2; exit 1; }
-[ "$(id -u)" = 0 ] || fail "Run on the router as admin"
+# Some Merlin BusyBox builds omit id. Linux lists real, effective, saved and filesystem UIDs.
+require_admin() {
+ while read -r field real effective rest; do
+  [ "$field" = "Uid:" ] || continue
+  [ "$effective" = 0 ] && return 0
+  echo "Run on the router as admin (effective UID 0 required)" >&2
+  exit 1
+ done < "/proc/$$/status"
+ echo "Cannot verify effective UID from /proc/$$/status" >&2
+ exit 1
+}
+require_admin
 for util in nvram wl service sha256sum stat readlink; do command -v "$util" >/dev/null || fail "Missing $util"; done
 [ -d /jffs ] && [ -w /jffs ] && [ "$(nvram get jffs2_scripts)" = 1 ] || fail "Enable JFFS custom scripts and configs first"
 case "$(uname -m)" in
