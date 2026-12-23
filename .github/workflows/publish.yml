@@ -17,4 +17,4 @@ jobs:
       - name: Attach files to the existing release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.1.0 merlin-link-router.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY"
+        run: gh release upload v0.1.0 merlin-link-router.tar.gz SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
