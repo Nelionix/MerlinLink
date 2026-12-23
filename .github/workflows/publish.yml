@@ -1,0 +1,20 @@
+name: Attach verified router package
+on:
+  push:
+    branches: ['packages/v0.1.0']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify the release files
+        run: |
+          for file in SHA256SUMS merlin-link-router.tar.gz; do
+            curl -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/$file" -o "$file"
+          done
+          sha256sum -c SHA256SUMS
+      - name: Attach files to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1.0 merlin-link-router.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY"
