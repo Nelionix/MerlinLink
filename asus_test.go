@@ -164,8 +164,8 @@ func TestEmbeddedPanel(t *testing.T) {
 	h := new(Agent).handler(host, "testtoken")
 	for path, want := range map[string]string{
 		"/i18n.js":        "text/javascript; charset=utf-8",
-		"/tuf-ax5400.svg": "image/svg+xml",
-		"/rt-ax88u.svg":   "image/svg+xml",
+		"/tuf-ax5400.png": "image/png",
+		"/rt-ax88u.png":   "image/png",
 	} {
 		r := httptest.NewRequest("GET", "http://"+host+path, nil)
 		w := httptest.NewRecorder()

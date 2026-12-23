@@ -45,8 +45,8 @@ const badge = (label, kind = "") => `<span class="badge ${kind}">${esc(label)}</
 const pageIds = ["overview", "clients", "networks", "control"];
 const phaseName = () => tr(data.Demo ? "demo" : data.Phase);
 const routers = {
-  "RT-AX88U": { file: "rt-ax88u.svg", name: "ASUS RT-AX88U", className: "rt" },
-  "TUF-AX5400": { file: "tuf-ax5400.svg", name: "ASUS TUF Gaming AX5400", className: "tuf" },
+  "RT-AX88U": { file: "rt-ax88u.png", name: "ASUS RT-AX88U", className: "rt" },
+  "TUF-AX5400": { file: "tuf-ax5400.png", name: "ASUS TUF Gaming AX5400", className: "tuf" },
 };
 let stale = false,
   authError = "",

@@ -36,7 +36,7 @@ func (a *Agent) handler(addr, token string) http.Handler {
 			return
 		}
 		switch r.URL.Path {
-		case "/", "/style.css", "/app.js", "/i18n.js", "/rt-ax88u.svg", "/tuf-ax5400.svg", "/logo.svg":
+		case "/", "/style.css", "/app.js", "/i18n.js", "/rt-ax88u.png", "/tuf-ax5400.png", "/logo.svg":
 			if r.Method != "GET" {
 				w.WriteHeader(405)
 				return
@@ -50,7 +50,7 @@ func (a *Agent) handler(addr, token string) http.Handler {
 				http.NotFound(w, r)
 				return
 			}
-			h.Set("Content-Type", map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml"}[filepath.Ext(path)])
+			h.Set("Content-Type", map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png"}[filepath.Ext(path)])
 			w.Write(b)
 			return
 		case "/api/status", "/api/action":

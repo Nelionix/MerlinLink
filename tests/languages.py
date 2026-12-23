@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 
 URL = "http://127.0.0.1:8787/"
 UI = Path(__file__).resolve().parents[1] / "ui"
-MODELS = {"RT-AX88U": "rt-ax88u.svg", "TUF-AX5400": "tuf-ax5400.svg"}
+MODELS = {"RT-AX88U": "rt-ax88u.png", "TUF-AX5400": "tuf-ax5400.png"}
 TITLES = {"ru": "Обзор", "en": "Overview", "de": "Übersicht"}
 
 
