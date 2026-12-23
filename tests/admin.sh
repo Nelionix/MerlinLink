@@ -11,7 +11,8 @@ for script in install.sh scripts/merlin-link; do
  check() {
   printf 'Name:\tsh\n%s\n' "$1" > "$tmp/status"
   result=0
-  (PATH="$tmp"; . "$tmp/check") 2>"$tmp/error" || result=$?
+  # Minimal ash may also need external [ and echo. Hide only id.
+  (id() { return 127; }; . "$tmp/check") 2>"$tmp/error" || result=$?
   [ "$result" = "$2" ] || { cat "$tmp/error"; exit 1; }
   if [ "$result" = 0 ]; then
    [ ! -s "$tmp/error" ]

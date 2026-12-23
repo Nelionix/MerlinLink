@@ -23,7 +23,8 @@ require_admin() {
 }
 require_admin
 [ -d "$run" ] || mkdir -m 700 "$run"
-[ ! -L "$run" ] && [ "$(stat -c %u "$run")" = 0 ] || exit 1
+# BusyBox test supports owner and device/inode checks even without stat.
+[ ! -L "$run" ] && [ -O "$run" ] || { echo "Unsafe runtime directory: $run" >&2; exit 1; }
 chmod 700 "$run"
 
 alive() {
@@ -33,7 +34,7 @@ alive() {
  [ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = "$exe" ]
 }
 themed() {
- [ -f "$run/ui.css" ] && [ "$(stat -c %d:%i "$css")" = "$(stat -c %d:%i "$run/ui.css")" ]
+ [ -f "$run/ui.css" ] && [ "$css" -ef "$run/ui.css" ]
 }
 theme_on() {
  themed && return 0

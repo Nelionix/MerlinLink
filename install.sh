@@ -17,15 +17,53 @@ require_admin() {
  exit 1
 }
 require_admin
-for util in nvram wl service sha256sum stat readlink; do command -v "$util" >/dev/null || fail "Missing $util"; done
+
+# Merlin can build ash without the command builtin. Search only our fixed PATH.
+has_tool() (
+ IFS=:
+ for dir in $PATH; do
+  if [ -f "$dir/$1" ] && [ -x "$dir/$1" ]; then exit 0; fi
+ done
+ exit 1
+)
+for util in nvram wl service readlink; do
+ has_tool "$util" || fail "Missing executable: $util (searched $PATH)"
+done
 [ -d /jffs ] && [ -w /jffs ] && [ "$(nvram get jffs2_scripts)" = 1 ] || fail "Enable JFFS custom scripts and configs first"
 case "$(uname -m)" in
  aarch64|arm64) arch=arm64;;
  armv7*|armv8l) arch=armv7;;
  *) fail "Need an ARMv7 or ARM64 router";;
 esac
-sha256sum -c SHA256SUMS || fail "Checksum error"
 binary=bin/merlin-link-$arch
+# Check the package before executing anything from it. Some firmware builds
+# ship only OpenSSL, or sha256sum without the -c option.
+if has_tool sha256sum; then
+ digest() {
+  result=$(sha256sum < "$1") || return 1
+  echo "${result%% *}"
+ }
+elif has_tool openssl; then
+ digest() {
+  result=$(openssl dgst -sha256 < "$1") || return 1
+  echo "${result##* }"
+ }
+else
+ fail "Cannot verify package: need sha256sum or openssl"
+fi
+[ -f SHA256SUMS ] || fail "Missing SHA256SUMS"
+checked=" "
+while read -r expected file; do
+ case "$file" in ''|/*|*..*|*[!A-Za-z0-9_./-]*) fail "Invalid path in SHA256SUMS";; esac
+ [ -f "$file" ] && [ ! -L "$file" ] || fail "Missing or invalid package file: $file"
+ actual=$(digest "$file") || fail "Cannot calculate SHA-256: $file"
+ [ "${#expected}" = 64 ] && [ "$actual" = "$expected" ] || fail "Checksum error: $file"
+ checked="$checked$file "
+done < SHA256SUMS
+for file in "$binary" scripts/merlin-link scripts/skin.css install.sh; do
+ case "$checked" in *" $file "*) :;; *) fail "Missing checksum: $file";; esac
+done
+echo "Package SHA-256 OK"
 chmod 700 "$binary"
 "$binary" -check
 base=/jffs/addons/merlin-link
@@ -40,7 +78,7 @@ if [ -f "$hook" ] && [ -s "$hook" ]; then
 fi
 if [ -f "$ctl" ] && ! grep -Fq '# Lifecycle for Asuswrt-Merlin.' "$ctl"; then fail "Existing $ctl belongs to another add-on"; fi
 required=$(du -k "$binary" | awk 'NR==1 {print $1+1024}')
-available=$(df -k /jffs | awk 'END {print $4}')
+available=$(df -k /jffs | awk 'END {print $(NF-2)}')
 [ "$available" -gt "$required" ] || fail "Not enough space in JFFS"
 mkdir -p /jffs/scripts "$base/state"
 chmod 700 "$base" "$base/state"
